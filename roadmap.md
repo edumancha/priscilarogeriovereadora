@@ -1,12 +1,20 @@
 # Roadmap
 
-- [x] Banco: status de sugestões, voto único, contagem de comentários
-- [x] Comentários reais em sugestões e projetos
-- [x] Status + resposta do mandato no painel admin
-- [x] Página de privacidade (LGPD)
-- [x] Projetos: status (rascunho/andamento/concluído) + ordem
-- [x] /admin protegido: login inline (shadcn) + "Painel da Vereadora" com logout
-- [x] Footer: link discreto "Acesso Restrito" → /admin
-- [x] Correção crítica: fóruns/projetos/comentários/denúncias retornavam erro de permissão para visitas (funções de papel sem EXECUTE para anon/authenticated)
-- [x] Verificação ponta a ponta dos fluxos cidadãos (sugestão, voto, comentário, denúncia, login admin, privacidade)
-- [ ] Definir com a usuária: publicar o site, gestão de projetos no painel, dados reais de contato, senha de exclusão fora do código
+## Feito (Lovable)
+- [x] Site público: projetos, fórum de sugestões, denúncias, privacidade (LGPD)
+- [x] Votos e comentários em projetos e sugestões
+
+## Feito — migração para Laravel + painel (branch develop)
+- [x] API Laravel 11 + Sanctum + MySQL em `backend/`, substituindo o Lovable Cloud
+- [x] Painel do Mandato com menu lateral: visão geral, projetos, comentários, sugestões, denúncias, equipe e conta
+- [x] Moderação prévia de comentários (projetos e sugestões) e de sugestões novas
+- [x] Denúncias com protocolo, prioridade e anotações internas, restritas por permissão
+- [x] Perfis admin/equipe; a senha de exclusão saiu do código e as exclusões ficaram só com a administradora
+- [x] Comando `lovable:importar` para trazer os dados exportados do Lovable
+- [x] `.htaccess` + `api.php` para a Hostinger
+
+## Próximos passos
+- [ ] Exportar os CSVs do Lovable e importar em produção
+- [ ] Criar o banco MySQL na Hostinger e fazer o deploy da API
+- [ ] Imagem de capa nos projetos (opcional)
+- [ ] Aviso por email de nova denúncia (opcional)

@@ -80,7 +80,7 @@ export default function Forum() {
     }
 
     try {
-      await createSuggestion.mutateAsync({
+      const res = await createSuggestion.mutateAsync({
         title: formData.title,
         description: formData.description,
         category: formData.category,
@@ -98,7 +98,7 @@ export default function Forum() {
         is_anonymous: true,
       });
       setShowForm(false);
-      toast.success("Sugestão enviada com sucesso!");
+      toast.success(res?.message ?? "Sugestão enviada! Ela aparecerá após aprovação da equipe.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro ao enviar sugestão");
     }
@@ -269,8 +269,8 @@ export default function Forum() {
                 {/* Security Note */}
                 <div className="p-4 bg-accent rounded-xl">
                   <p className="text-sm text-accent-foreground">
-                    <strong>🔒 Segurança:</strong> Para evitar spam, você pode enviar uma sugestão a cada 10 minutos. 
-                    Todas as sugestões são registradas para moderação.
+                    <strong>🔒 Moderação:</strong> sua sugestão será lida pela equipe do mandato e publicada no fórum
+                    após aprovação. Para evitar spam, é possível enviar uma sugestão a cada 10 minutos.
                   </p>
                 </div>
 

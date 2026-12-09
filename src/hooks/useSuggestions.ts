@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { getDeviceFingerprint } from "@/lib/deviceFingerprint";
+import { api } from "@/lib/api";
 
 export interface Suggestion {
   id: string;
@@ -31,14 +30,8 @@ export function useSuggestions() {
   return useQuery({
     queryKey: ["suggestions"],
     queryFn: async (): Promise<Suggestion[]> => {
-      const { data, error } = await supabase
-        .from("suggestions")
-        .select("*")
-        .eq("is_approved", true)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return (data || []) as Suggestion[];
+      const res = await api<{ data: Suggestion[] }>("/suggestions");
+      return res.data;
     },
   });
 }
@@ -47,27 +40,8 @@ export function useCreateSuggestion() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: CreateSuggestionInput) => {
-      const deviceFingerprint = getDeviceFingerprint();
-      
-      const response = await supabase.functions.invoke("submit-suggestion", {
-        body: input,
-        headers: {
-          "x-device-fingerprint": deviceFingerprint,
-        },
-      });
-
-      if (response.error) {
-        throw new Error(response.error.message || "Erro ao enviar sugestão");
-      }
-
-      const data = response.data;
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      return data;
-    },
+    mutationFn: (input: CreateSuggestionInput) =>
+      api<{ message: string; id: string }>("/suggestions", { method: "POST", body: input }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["suggestions"] });
     },
@@ -78,42 +52,14 @@ export function useVote() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      itemType,
-      itemId,
-      vote,
-    }: {
-      itemType: "project" | "suggestion";
-      itemId: string;
-      vote: "up" | "down";
-    }) => {
-      const deviceFingerprint = getDeviceFingerprint();
-      
-      const response = await supabase.functions.invoke("submit-vote", {
-        body: {
-          item_type: itemType,
-          item_id: itemId,
-          vote,
-        },
-        headers: {
-          "x-device-fingerprint": deviceFingerprint,
-        },
-      });
-
-      if (response.error) {
-        throw new Error(response.error.message || "Erro ao votar");
-      }
-
-      const data = response.data;
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      return data;
-    },
+    mutationFn: ({ itemType, itemId, vote }: { itemType: "project" | "suggestion"; itemId: string; vote: "up" | "down" }) =>
+      api<{ votes_up: number; votes_down: number; user_vote: "up" | "down" | null }>("/votes", {
+        method: "POST",
+        body: { item_type: itemType, item_id: itemId, vote },
+      }),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ 
-        queryKey: [variables.itemType === "project" ? "projects" : "suggestions"] 
+      queryClient.invalidateQueries({
+        queryKey: [variables.itemType === "project" ? "projects" : "suggestions"],
       });
     },
   });

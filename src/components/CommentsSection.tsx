@@ -19,9 +19,9 @@ export function CommentsSection({ itemType, itemId }: CommentsSectionProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await createComment.mutateAsync({ itemType, itemId, content, authorName });
+      const res = await createComment.mutateAsync({ itemType, itemId, content, authorName });
       setContent("");
-      toast.success("Comentário publicado!");
+      toast.success(res?.message ?? "Comentário enviado para aprovação.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao comentar");
     }
@@ -55,6 +55,9 @@ export function CommentsSection({ itemType, itemId }: CommentsSectionProps) {
           placeholder="Escreva seu comentário..."
           className="w-full px-3 py-2 text-sm bg-muted rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
         />
+        <p className="text-xs text-muted-foreground">
+          Os comentários passam por aprovação da equipe antes de aparecer.
+        </p>
         <button
           type="submit"
           disabled={createComment.isPending}

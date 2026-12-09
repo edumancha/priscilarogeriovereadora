@@ -14,11 +14,11 @@ export default function Index() {
   const { data: projects = [] } = useProjects();
   const { data: suggestions = [] } = useSuggestions();
 
-  const featuredProjects = projects
+  const featuredProjects = [...projects]
     .sort((a, b) => (b.votes_up - b.votes_down) - (a.votes_up - a.votes_down))
     .slice(0, 3);
 
-  const popularSuggestions = suggestions
+  const popularSuggestions = [...suggestions]
     .sort((a, b) => (b.votes_up - b.votes_down) - (a.votes_up - a.votes_down))
     .slice(0, 2);
 
@@ -145,6 +145,9 @@ export default function Index() {
                     votesUp={project.votes_up}
                     votesDown={project.votes_down}
                     comments={project.comments_count}
+                    status={project.status}
+                    allowVotes={project.allow_votes}
+                    allowComments={project.allow_comments}
                   />
                 ))}
               </div>
