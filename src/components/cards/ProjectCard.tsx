@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useVote } from "@/hooks/useSuggestions";
 import { toast } from "sonner";
 import { CommentsSection } from "@/components/CommentsSection";
+import { projectStatusLabel } from "@/lib/options";
 
 interface ProjectCardProps {
   id: string;
@@ -14,6 +15,9 @@ interface ProjectCardProps {
   votesUp: number;
   votesDown: number;
   comments: number;
+  status?: string;
+  allowVotes?: boolean;
+  allowComments?: boolean;
 }
 
 const categoryLabels: Record<string, string> = {
@@ -37,8 +41,13 @@ export function ProjectCard({
   votesUp,
   votesDown,
   comments,
+  status,
+  allowVotes = true,
+  allowComments = true,
 }: ProjectCardProps) {
   const [showComments, setShowComments] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const statusInfo = status ? projectStatusLabel(status) : null;
   const [userVote, setUserVote] = useState<"up" | "down" | null>(null);
   const [localVotesUp, setLocalVotesUp] = useState(votesUp);
   const [localVotesDown, setLocalVotesDown] = useState(votesDown);
@@ -120,6 +129,9 @@ export function ProjectCard({
           <Calendar className="w-3 h-3" />
           {date}
         </span>
+        {statusInfo && status !== "rascunho" && (
+          <span className={`badge-status ${statusInfo.className}`}>{statusInfo.label}</span>
+        )}
         {area && (
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             <MapPin className="w-3 h-3" />
@@ -132,16 +144,27 @@ export function ProjectCard({
       <h3 className="font-display text-xl font-semibold text-foreground mb-3 line-clamp-2">
         {title}
       </h3>
-      <p className="text-muted-foreground text-sm leading-relaxed mb-6 flex-grow line-clamp-3">
+      <p className={`text-muted-foreground text-sm leading-relaxed whitespace-pre-line ${expanded ? "" : "line-clamp-3"}`}>
         {description}
       </p>
+      {description.length > 180 && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="self-start mt-1 text-xs font-medium text-primary hover:underline"
+        >
+          {expanded ? "Mostrar menos" : "Ler mais"}
+        </button>
+      )}
+      <div className="flex-grow mb-6" />
 
       {/* Actions */}
       <div className="flex items-center justify-between pt-4 border-t border-border">
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleVote("up")}
-            disabled={isVoting}
+            disabled={isVoting || !allowVotes}
+            title={allowVotes ? undefined : "Votação encerrada"}
             className={`vote-btn-positive ${userVote === "up" ? "vote-btn-active bg-success text-success-foreground" : ""} ${isVoting ? "opacity-50 cursor-not-allowed" : ""}`}
             aria-label="Votar a favor"
           >
@@ -150,7 +173,8 @@ export function ProjectCard({
           </button>
           <button
             onClick={() => handleVote("down")}
-            disabled={isVoting}
+            disabled={isVoting || !allowVotes}
+            title={allowVotes ? undefined : "Votação encerrada"}
             className={`vote-btn-negative ${userVote === "down" ? "vote-btn-active bg-destructive text-destructive-foreground" : ""} ${isVoting ? "opacity-50 cursor-not-allowed" : ""}`}
             aria-label="Votar contra"
           >
@@ -167,7 +191,13 @@ export function ProjectCard({
           <span className="text-sm font-medium">{comments}</span>
         </button>
       </div>
-      {showComments && <CommentsSection itemType="project" itemId={id} />}
+      {showComments && (allowComments ? (
+        <CommentsSection itemType="project" itemId={id} />
+      ) : (
+        <p className="mt-4 pt-4 border-t border-border text-sm text-muted-foreground">
+          Os comentários deste projeto estão encerrados.
+        </p>
+      ))}
     </article>
   );
 }

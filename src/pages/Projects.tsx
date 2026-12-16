@@ -5,17 +5,10 @@ import { ProjectCard } from "@/components/cards/ProjectCard";
 import { useProjects } from "@/hooks/useProjects";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { categoryOptions } from "@/lib/options";
 import { Search, Filter, TrendingUp, Clock, MessageCircle, Loader2, AlertCircle } from "lucide-react";
 
-const categories = [
-  { value: "todos", label: "Todos" },
-  { value: "infraestrutura", label: "Infraestrutura" },
-  { value: "saude", label: "Saúde" },
-  { value: "educacao", label: "Educação" },
-  { value: "seguranca", label: "Segurança" },
-  { value: "social", label: "Social" },
-  { value: "meio_ambiente", label: "Meio Ambiente" },
-];
+const categories = [{ value: "todos", label: "Todos" }, ...categoryOptions];
 
 const sortOptions = [
   { value: "popular", label: "Mais votados", icon: TrendingUp },
@@ -151,6 +144,9 @@ export default function Projects() {
                     votesUp={project.votes_up}
                     votesDown={project.votes_down}
                     comments={project.comments_count}
+                    status={project.status}
+                    allowVotes={project.allow_votes}
+                    allowComments={project.allow_comments}
                   />
                 ))}
               </div>

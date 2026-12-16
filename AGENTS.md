@@ -1,10 +1,19 @@
 # AGENTS.md
 
-## Database & access
+## Arquitetura
 
-- Keep `public.is_admin()` and `public.is_moderator()` executable by `anon` and `authenticated`. RLS policies on `suggestions`, `projects`, `comments` and `reports` call them, and Postgres evaluates every applicable policy for the calling role — without EXECUTE, every public list fails with `42501 permission denied`. Keep `has_role()` and trigger functions revoked from public roles. Why: revoking them during hardening silently broke the whole public site.
-- After any change to grants, policies or functions, re-check each public list signed-out (plain API call with the publishable key, no session) before reporting the change complete. Why: a policy error only surfaces for visitors, never for the editor.
+- O projeto saiu do Lovable Cloud (Supabase). Agora o front (raiz, React + Vite) consome a API Laravel em `backend/` por `src/lib/api.ts`. Não reintroduza `@supabase/supabase-js`.
+- A autenticação do painel usa apenas Bearer token do Sanctum. Não ative `statefulApi()`.
+- Valores de "enum" (categorias, status, prioridades) ficam em `backend/app/Support/Options.php` e são espelhados em `src/lib/options.ts`. Altere os dois juntos.
+- Os contadores `votes_up`, `votes_down` e `comments_count` são sempre recalculados por `App\Services\Counters`. Não os incremente à mão.
 
-## Verification
+## Regras de negócio
 
-- Test citizen-facing flows end to end in the browser with real input, then delete the rows the test created. Why: the user does not want test content left in the database.
+- Comentários (de projetos e de sugestões) e sugestões novas entram como pendentes e só aparecem no site depois de aprovados no painel.
+- Denúncias não têm rota pública de leitura. Ficam visíveis só para a administradora ou para quem tem `can_view_reports`.
+- Só o perfil `admin` exclui conteúdo e gerencia a equipe.
+
+## Verificação
+
+- Depois de mudar a API, rode `php artisan test` em `backend/`.
+- Teste os fluxos do cidadão de ponta a ponta no navegador, com dados reais, e apague os registros criados no teste. Por quê: o cliente não quer conteúdo de teste no banco.

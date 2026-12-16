@@ -2,9 +2,10 @@ import { useState } from "react";
 import { z } from "zod";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
+import { reportCategoryOptions } from "@/lib/options";
 import { toast } from "sonner";
-import { AlertTriangle, Send, Loader2, ShieldCheck, Lock, FileWarning } from "lucide-react";
+import { AlertTriangle, Send, Loader2, ShieldCheck, Lock, FileWarning, CheckCircle2 } from "lucide-react";
 import priscilaOffice from "@/assets/priscila-office-smile.jpeg";
 
 const reportSchema = z.object({
@@ -17,19 +18,11 @@ const reportSchema = z.object({
   neighborhood: z.string().trim().max(120).optional().or(z.literal("")),
 });
 
-const categories = [
-  { value: "corrupcao", label: "Corrupção / Desvio de recursos" },
-  { value: "infraestrutura", label: "Problema de infraestrutura" },
-  { value: "servico_publico", label: "Mau atendimento em serviço público" },
-  { value: "saude", label: "Saúde pública" },
-  { value: "educacao", label: "Educação" },
-  { value: "seguranca", label: "Segurança" },
-  { value: "meio_ambiente", label: "Meio ambiente" },
-  { value: "outro", label: "Outro" },
-];
+const categories = reportCategoryOptions;
 
 export default function Reports() {
   const [loading, setLoading] = useState(false);
+  const [protocol, setProtocol] = useState<string | null>(null);
   const [form, setForm] = useState({
     reporter_name: "",
     reporter_contact: "",
@@ -49,17 +42,20 @@ export default function Reports() {
     }
     setLoading(true);
     try {
-      const { error } = await supabase.from("reports").insert({
-        reporter_name: form.reporter_name,
-        reporter_contact: form.reporter_contact,
-        category: form.category,
-        title: form.title,
-        description: form.description,
-        location: form.location || null,
-        neighborhood: form.neighborhood || null,
+      const res = await api<{ message: string; protocol: string }>("/reports", {
+        method: "POST",
+        body: {
+          reporter_name: form.reporter_name,
+          reporter_contact: form.reporter_contact,
+          category: form.category,
+          title: form.title,
+          description: form.description,
+          location: form.location || null,
+          neighborhood: form.neighborhood || null,
+        },
       });
-      if (error) throw error;
-      toast.success("Denúncia enviada com sucesso. Sua identidade é protegida.");
+      setProtocol(res.protocol);
+      toast.success(res.message);
       setForm({
         reporter_name: "",
         reporter_contact: "",
@@ -122,6 +118,18 @@ export default function Reports() {
 
         <section className="section-padding bg-background">
           <div className="section-container max-w-3xl">
+            {protocol && (
+              <div className="mb-6 flex gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900" role="status">
+                <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" />
+                <div>
+                  <p className="font-semibold">Denúncia recebida!</p>
+                  <p className="text-sm mt-1">
+                    Anote o seu protocolo: <strong className="font-mono text-base">{protocol}</strong>. Ele ajuda a equipe
+                    do mandato a localizar o seu relato caso você entre em contato.
+                  </p>
+                </div>
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="bg-card rounded-2xl shadow-lg border border-border p-6 md:p-8 space-y-6">
               <div>
                 <h2 className="text-2xl font-semibold text-foreground tracking-tighter mb-1">Formulário de Denúncia</h2>

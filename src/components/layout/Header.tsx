@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { Menu, X, MessageSquarePlus, AlertTriangle, Shield } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
+import { tokenStore } from "@/lib/api";
 import priscilaLogo from "@/assets/priscila-logo.png";
 
 
@@ -16,7 +16,7 @@ const navItems = [
 export function Header() {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isAdmin } = useAuth();
+  const isAdmin = !!tokenStore.get();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur-md">
@@ -60,7 +60,7 @@ export function Header() {
                 Participar
               </Link>
               <Link
-                to={isAdmin ? "/admin" : "/auth"}
+                to="/admin"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-all hover:bg-accent hover:text-primary"
                 title={isAdmin ? "Painel Admin" : "Login Admin"}
               >
@@ -115,7 +115,7 @@ export function Header() {
                 Participar do Mandato
               </Link>
               <Link
-                to={isAdmin ? "/admin" : "/auth"}
+                to="/admin"
                 onClick={() => setIsMenuOpen(false)}
                 className="flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-3 text-sm font-medium text-muted-foreground"
               >
