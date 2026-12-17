@@ -19,6 +19,7 @@ O front chama a API em `/api` (variável `VITE_API_URL`). Em produção, site e 
 | Módulo | O que dá para fazer |
 |---|---|
 | Visão geral | Pendências (comentários, sugestões, denúncias) e projetos mais votados |
+| Banners da Home | Carrossel no topo da página inicial. Cada banner tem imagem desktop (1920×1080) e mobile (800×924, opcional), link opcional, liga/desliga e ordem. Com mais de um banner ativo, eles rolam sozinhos a cada 6 s |
 | Projetos | Criar, editar, publicar ou despublicar, reordenar e excluir. Também dá para encerrar a votação ou os comentários de um projeto |
 | Comentários | Aprovar, rejeitar ou excluir, um a um ou em lote. **Nada aparece no site antes de aprovado** (vale para projetos e sugestões) |
 | Sugestões | Publicar ou rejeitar as novas (**ficam ocultas até a aprovação**), definir o andamento e a resposta pública do mandato |
@@ -69,6 +70,8 @@ domains/SEU_DOMINIO/
 
 1. **Banco:** crie o MySQL no hPanel e preencha `DB_*` no `backend/.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://dominio`).
 2. **API:** envie `backend/` e rode, via SSH, `composer install --no-dev -o`, `php artisan key:generate`, `php artisan migrate --force`, `php artisan db:seed --force` e `php artisan config:cache`.
+   - No `backend/.env`, defina `UPLOADS_PATH` com o caminho absoluto de `public_html/uploads` (ex.: `/home/USUARIO/domains/SEU_DOMINIO/public_html/uploads`). É para lá que vão as imagens dos banners, servidas direto pelo Apache em `/uploads/...`.
+   - O `db:seed` também cadastra o primeiro banner ("Sua voz transforma ideias em ações"). Para cadastrar só ele: `php artisan db:seed --class=BannerSeeder --force`.
 3. **Site:** rode `npm run build` e envie o conteúdo de `dist/` para `public_html/`. O `.htaccess` manda `/api/*` para o `api.php` e as demais rotas para o React.
 4. Se a pasta do Laravel não se chamar `backend` ou não ficar ao lado do `public_html`, ajuste `$backend` em `public/api.php`.
 

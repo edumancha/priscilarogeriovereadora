@@ -60,7 +60,8 @@ export async function api<T = unknown>(
     Accept: "application/json",
     "X-Device-Fingerprint": getDeviceFingerprint(),
   };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
 
   const token = tokenStore.get();
   if (token && path.startsWith("/admin")) headers.Authorization = `Bearer ${token}`;
@@ -70,7 +71,7 @@ export async function api<T = unknown>(
     response = await fetch(url, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
   } catch {
     throw new ApiError("Não foi possível conectar ao servidor. Verifique sua internet.", 0);

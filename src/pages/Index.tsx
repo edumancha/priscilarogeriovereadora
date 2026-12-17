@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { MessageSquarePlus, Vote, ArrowRight } from "lucide-react";
+import { HomeBanners } from "@/components/HomeBanners";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ProjectCard } from "@/components/cards/ProjectCard";
@@ -43,6 +44,8 @@ export default function Index() {
       <Header />
 
       <main className="flex-grow">
+        <HomeBanners />
+
         <section className="relative overflow-hidden bg-gradient-hero text-primary-foreground">
           <div className="absolute inset-0 opacity-10">
             <div

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin;
+use App\Http\Controllers\Api\PublicBannerController;
 use App\Http\Controllers\Api\PublicCommentController;
 use App\Http\Controllers\Api\PublicProjectController;
 use App\Http\Controllers\Api\PublicReportController;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 | Site público
 |--------------------------------------------------------------------------
 */
+Route::get('/banners', [PublicBannerController::class, 'index']);
 Route::get('/projects', [PublicProjectController::class, 'index']);
 Route::get('/suggestions', [PublicSuggestionController::class, 'index']);
 Route::get('/comments/{itemType}/{itemId}', [PublicCommentController::class, 'index'])
@@ -47,6 +49,12 @@ Route::prefix('admin')->group(function () {
         Route::get('/projects/{project}', [Admin\ProjectController::class, 'show']);
         Route::put('/projects/{project}', [Admin\ProjectController::class, 'update']);
 
+        // Banners da Home (edição via POST por causa do upload)
+        Route::get('/banners', [Admin\BannerController::class, 'index']);
+        Route::post('/banners', [Admin\BannerController::class, 'store']);
+        Route::put('/banners/reorder', [Admin\BannerController::class, 'reorder']);
+        Route::post('/banners/{banner}', [Admin\BannerController::class, 'update']);
+
         // Moderação de comentários (projetos e sugestões)
         Route::get('/comments', [Admin\CommentController::class, 'index']);
         Route::post('/comments/moderate', [Admin\CommentController::class, 'moderate']);
@@ -65,6 +73,7 @@ Route::prefix('admin')->group(function () {
         // Ações só da administradora: exclusões e equipe
         Route::middleware('role:admin')->group(function () {
             Route::delete('/projects/{project}', [Admin\ProjectController::class, 'destroy']);
+            Route::delete('/banners/{banner}', [Admin\BannerController::class, 'destroy']);
             Route::delete('/comments/{comment}', [Admin\CommentController::class, 'destroy']);
             Route::delete('/suggestions/{suggestion}', [Admin\SuggestionController::class, 'destroy']);
             Route::delete('/reports/{report}', [Admin\ReportController::class, 'destroy']);

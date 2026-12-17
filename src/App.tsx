@@ -16,6 +16,7 @@ import AdminLayout from "./admin/AdminLayout";
 import LoginPage from "./admin/pages/LoginPage";
 import DashboardPage from "./admin/pages/DashboardPage";
 import ProjectsPage from "./admin/pages/ProjectsPage";
+import BannersPage from "./admin/pages/BannersPage";
 import CommentsPage from "./admin/pages/CommentsPage";
 import SuggestionsPage from "./admin/pages/SuggestionsPage";
 import ReportsPage from "./admin/pages/ReportsPage";
@@ -43,6 +44,7 @@ const App = () => (
           <Route path="/admin/login" element={<AdminAuthProvider><LoginPage /></AdminAuthProvider>} />
           <Route path="/admin" element={<AdminAuthProvider><AdminLayout /></AdminAuthProvider>}>
             <Route index element={<DashboardPage />} />
+            <Route path="banners" element={<BannersPage />} />
             <Route path="projetos" element={<ProjectsPage />} />
             <Route path="comentarios" element={<CommentsPage />} />
             <Route path="sugestoes" element={<SuggestionsPage />} />

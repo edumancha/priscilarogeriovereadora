@@ -95,3 +95,17 @@ export interface DashboardData {
     created_at: string;
   }[];
 }
+
+export interface AdminBanner {
+  id: string;
+  title: string;
+  link_url: string | null;
+  image_desktop: string;
+  image_mobile: string | null;
+  image_desktop_url: string;
+  image_mobile_url: string | null;
+  is_active: boolean;
+  order_index: number;
+  created_at: string;
+  updated_at: string;
+}

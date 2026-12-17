@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Uploads públicos (banners). Na Hostinger aponte UPLOADS_PATH para
+        // public_html/uploads: symlink de storage não funciona em hospedagem compartilhada.
+        'uploads' => [
+            'driver' => 'local',
+            'root' => env('UPLOADS_PATH') ?: public_path('uploads'),
+            'url' => rtrim(env('UPLOADS_URL') ?: '/uploads', '/'),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
