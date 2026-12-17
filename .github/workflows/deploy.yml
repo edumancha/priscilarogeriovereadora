@@ -1,0 +1,122 @@
+name: Testes e deploy
+
+# Push na develop (ou outra branch): roda os testes da API e confere se o pacote monta.
+# Push na main (merge da develop): idem e, se tudo passar, atualiza a branch "deploy",
+# que a Hostinger publica no public_html. Se algo falhar, a "deploy" não muda.
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    if: github.ref_name != 'deploy'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, mbstring, pdo_sqlite, pdo_mysql, intl, fileinfo, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Dependências (com as de teste)
+        working-directory: backend
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: PHPUnit
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan test
+
+  build:
+    name: Montar pacote
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, mbstring, pdo_mysql, intl, fileinfo, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Backend (composer, sem dependências de desenvolvimento)
+        working-directory: backend
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Site (build do React)
+        env:
+          VITE_API_URL: /api
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Montar public_html
+        run: bash deploy/build.sh
+
+      - name: Conferir o pacote
+        run: |
+          test -f build/index.html
+          test -f build/favicon.ico
+          test -f build/laravel.php
+          test -f build/.htaccess
+          test -f build/_app/.htaccess
+          test -f build/_app/vendor/autoload.php
+          test -f build/uploads/.htaccess
+          test ! -e build/_app/tests
+          test ! -e build/_app/.env
+          test ! -e build/api.php
+          ! find build -name '*.pem' | grep -q .
+          ! grep -rqs 'supabase\|lovable.cloud' build/assets
+          cd build && php -r 'require "_app/vendor/autoload.php"; $app = require "_app/bootstrap/app.php"; echo "Laravel ", $app->version(), " OK\n";'
+
+      - name: Publicar na branch deploy
+        if: github.ref == 'refs/heads/main'
+        env:
+          REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Mantém o histórico da branch deploy (a Hostinger faz "git pull" nela).
+          if git ls-remote --exit-code --heads "$REPO_URL" deploy >/dev/null; then
+            git clone --quiet --depth 1 --branch deploy "$REPO_URL" deploy-wt
+          else
+            mkdir deploy-wt && cd deploy-wt && git init -q -b deploy && git remote add origin "$REPO_URL" && cd ..
+          fi
+          find deploy-wt -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R build/. deploy-wt/
+          cd deploy-wt
+          # -f: o vendor e afins entram mesmo que algum .gitignore os ignore
+          git add -A -f .
+          git ls-files --error-unmatch _app/vendor/autoload.php >/dev/null
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git commit -q -m "Deploy ${GITHUB_SHA::7}"
+          git push -q origin deploy
+          echo "Branch deploy atualizada."

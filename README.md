@@ -9,7 +9,9 @@ Site institucional com participação popular: projetos do mandato (voto e comen
 ```
 /            → site em React + Vite + Tailwind/shadcn (a raiz continua sendo o front)
 /backend     → API Laravel 11 + Sanctum (Bearer token) + MySQL
-/public      → arquivos copiados para o build, incluindo .htaccess e api.php da Hostinger
+/public      → arquivos estáticos copiados para o build (favicon, robots.txt)
+/deploy      → build.sh e arquivos do servidor (.htaccess, laravel.php, modelo do .env)
+/.github     → workflow de testes e deploy
 ```
 
 O front chama a API em `/api` (variável `VITE_API_URL`). Em produção, site e API ficam **no mesmo domínio**, então não é preciso configurar CORS.
@@ -58,22 +60,11 @@ npm run dev                 # http://localhost:8080 — o Vite repassa /api para
 
 Se a API rodar pelo WAMP em vez do `php artisan serve`, aponte `VITE_DEV_API_TARGET` no `.env` da raiz para o endereço dela.
 
-## Deploy na Hostinger
+## Publicação (deploy automático)
 
-Estrutura no servidor (mesmo padrão dos outros projetos):
+Merge da `develop` na `main` → o GitHub Actions roda os testes da API, compila o site e atualiza a branch `deploy` → a Hostinger publica sozinha. Push na `develop` só testa, não publica.
 
-```
-domains/SEU_DOMINIO/
-├── backend/        ← conteúdo da pasta /backend (com vendor/ e .env de produção)
-└── public_html/    ← conteúdo do dist/ (inclui index.html, assets/, .htaccess e api.php)
-```
-
-1. **Banco:** crie o MySQL no hPanel e preencha `DB_*` no `backend/.env` (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://dominio`).
-2. **API:** envie `backend/` e rode, via SSH, `composer install --no-dev -o`, `php artisan key:generate`, `php artisan migrate --force`, `php artisan db:seed --force` e `php artisan config:cache`.
-   - No `backend/.env`, defina `UPLOADS_PATH` com o caminho absoluto de `public_html/uploads` (ex.: `/home/USUARIO/domains/SEU_DOMINIO/public_html/uploads`). É para lá que vão as imagens dos banners, servidas direto pelo Apache em `/uploads/...`.
-   - O `db:seed` também cadastra o primeiro banner ("Sua voz transforma ideias em ações"). Para cadastrar só ele: `php artisan db:seed --class=BannerSeeder --force`.
-3. **Site:** rode `npm run build` e envie o conteúdo de `dist/` para `public_html/`. O `.htaccess` manda `/api/*` para o `api.php` e as demais rotas para o React.
-4. Se a pasta do Laravel não se chamar `backend` ou não ficar ao lado do `public_html`, ajuste `$backend` em `public/api.php`.
+No servidor: `public_html` recebe o site compilado, o `laravel.php` e o Laravel em `_app/`; o `.env` e o `storage` ficam em `private/`, fora do `public_html`. Passo a passo da instalação em [docs/DEPLOY-HOSTINGER.md](docs/DEPLOY-HOSTINGER.md).
 
 ## Migrando os dados do Lovable Cloud
 

@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Deploy (gerados pelo deploy/build.sh e pelo GitHub Actions)
+/build/
+/deploy-wt/
+
+# Segredos (nunca no Git)
+.env.production
+*.pem
