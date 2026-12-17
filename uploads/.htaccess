@@ -1,0 +1,10 @@
+# Imagens enviadas pelo painel: só imagens, nunca código executável.
+Options -Indexes
+<FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|html?|js)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
