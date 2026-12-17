@@ -29,7 +29,7 @@ Depois do primeiro merge na `main`, abra a aba **Actions** e confira se **"Teste
 Se der erro de permissão ao publicar: **Settings → Actions → General → Workflow permissions → Read and write permissions** e **Re-run jobs**.
 
 ### 2. PHP e banco (hPanel)
-1. **Avançado → Configuração do PHP:** PHP **8.3** (mínimo 8.2), com as extensões `gd`, `mbstring`, `pdo_mysql`, `fileinfo` e `intl`.
+1. **Avançado → Configuração do PHP:** PHP **8.3** (obrigatório: o Laravel 13 exige 8.3 ou superior), com as extensões `gd`, `mbstring`, `pdo_mysql`, `fileinfo` e `intl`.
 2. **Bancos de dados → MySQL:** crie o banco e o usuário e anote os dados.
 
 ### 3. Git na Hostinger

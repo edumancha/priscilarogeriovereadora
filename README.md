@@ -8,7 +8,7 @@ Site institucional com participação popular: projetos do mandato (voto e comen
 
 ```
 /            → site em React + Vite + Tailwind/shadcn (a raiz continua sendo o front)
-/backend     → API Laravel 11 + Sanctum (Bearer token) + MySQL
+/backend     → API Laravel 13 + Sanctum (Bearer token) + MySQL
 /public      → arquivos estáticos copiados para o build (favicon, robots.txt)
 /deploy      → build.sh e arquivos do servidor (.htaccess, laravel.php, modelo do .env)
 /.github     → workflow de testes e deploy

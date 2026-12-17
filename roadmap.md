@@ -5,7 +5,7 @@
 - [x] Votos e comentários em projetos e sugestões
 
 ## Feito — migração para Laravel + painel (branch develop)
-- [x] API Laravel 11 + Sanctum + MySQL em `backend/`, substituindo o Lovable Cloud
+- [x] API Laravel 13 + Sanctum + MySQL em `backend/`, substituindo o Lovable Cloud
 - [x] Painel do Mandato com menu lateral: visão geral, projetos, comentários, sugestões, denúncias, equipe e conta
 - [x] Moderação prévia de comentários (projetos e sugestões) e de sugestões novas
 - [x] Denúncias com protocolo, prioridade e anotações internas, restritas por permissão
