@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
         $email = mb_strtolower(trim((string) env('ADMIN_EMAIL')));
         $password = (string) env('ADMIN_PASSWORD');
 
+        $this->call(BannerSeeder::class);
+
         if ($email === '' || $password === '') {
             $this->command?->warn('Defina ADMIN_EMAIL e ADMIN_PASSWORD no .env para criar a administradora.');
 

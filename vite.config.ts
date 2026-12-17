@@ -14,9 +14,14 @@ export default defineConfig(({ mode }) => {
       hmr: {
         overlay: false,
       },
-      // No dev, /api é repassado para o Laravel (php artisan serve ou WAMP)
+      // No dev, /api e /uploads (imagens dos banners) vão para o Laravel (php artisan serve ou WAMP)
       proxy: {
         "/api": {
+          target: env.VITE_DEV_API_TARGET || "http://127.0.0.1:8000",
+          changeOrigin: true,
+          secure: false,
+        },
+        "/uploads": {
           target: env.VITE_DEV_API_TARGET || "http://127.0.0.1:8000",
           changeOrigin: true,
           secure: false,

@@ -4,6 +4,7 @@ import {
   ExternalLink,
   FileWarning,
   FolderKanban,
+  Images,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -25,6 +26,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   const items = [
     { to: "/admin", label: "Visão geral", icon: LayoutDashboard, end: true },
+    { to: "/admin/banners", label: "Banners da Home", icon: Images },
     { to: "/admin/projetos", label: "Projetos", icon: FolderKanban },
     { to: "/admin/comentarios", label: "Comentários", icon: MessageSquare, badge: data?.comments.pending },
     { to: "/admin/sugestoes", label: "Sugestões", icon: MessagesSquare, badge: data?.suggestions.pending },

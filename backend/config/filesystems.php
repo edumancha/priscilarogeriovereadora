@@ -47,6 +47,19 @@ return [
             'report' => false,
         ],
 
+        // Uploads públicos (banners). Na Hostinger aponte UPLOADS_PATH para
+        // public_html/uploads: symlink de storage não funciona em hospedagem compartilhada.
+        'uploads' => [
+            'driver' => 'local',
+            // Sem UPLOADS_PATH: no deploy (Laravel em public_html/_app) usa public_html/uploads;
+            // localmente, backend/public/uploads.
+            'root' => env('UPLOADS_PATH') ?: (is_file(base_path('../laravel.php')) ? dirname(base_path()).'/uploads' : public_path('uploads')),
+            'url' => rtrim(env('UPLOADS_URL') ?: '/uploads', '/'),
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
