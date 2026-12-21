@@ -3,7 +3,7 @@
         'name' => 'sinalsoftware/priscila-rogerio-api',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'fbf391395a72574c72a08a6e68e4e69d0384c641',
+        'reference' => 'a5316731ac0c6290cf07afc889912b9202783331',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -684,7 +684,7 @@
         'sinalsoftware/priscila-rogerio-api' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'fbf391395a72574c72a08a6e68e4e69d0384c641',
+            'reference' => 'a5316731ac0c6290cf07afc889912b9202783331',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
