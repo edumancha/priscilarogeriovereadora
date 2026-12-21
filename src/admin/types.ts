@@ -16,6 +16,7 @@ export interface AdminProject {
   description: string;
   category: string;
   area: string | null;
+  official_url: string | null;
   status: "rascunho" | "andamento" | "concluido";
   is_published: boolean;
   allow_votes: boolean;

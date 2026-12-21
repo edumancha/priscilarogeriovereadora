@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   ArrowDown,
   ArrowUp,
+  ExternalLink,
   FolderKanban,
   Loader2,
   MapPin,
@@ -34,6 +35,7 @@ type FormState = {
   description: string;
   category: string;
   area: string;
+  official_url: string;
   status: ProjectStatus;
   is_published: boolean;
   allow_votes: boolean;
@@ -45,6 +47,7 @@ const emptyForm: FormState = {
   description: "",
   category: "infraestrutura",
   area: "",
+  official_url: "",
   status: "andamento",
   is_published: true,
   allow_votes: true,
@@ -73,6 +76,7 @@ function ProjectDialog({
             description: project.description,
             category: project.category,
             area: project.area ?? "",
+            official_url: project.official_url ?? "",
             status: project.status,
             is_published: project.is_published,
             allow_votes: project.allow_votes,
@@ -86,7 +90,7 @@ function ProjectDialog({
     mutationFn: () =>
       api<{ message: string }>(project ? `/admin/projects/${project.id}` : "/admin/projects", {
         method: project ? "PUT" : "POST",
-        body: { ...form, area: form.area.trim() || null },
+        body: { ...form, area: form.area.trim() || null, official_url: form.official_url.trim() || null },
       }),
     onSuccess: (res) => {
       toast.success(res.message);
@@ -162,6 +166,22 @@ function ProjectDialog({
               <Label htmlFor="p-area">Área / bairro</Label>
               <Input id="p-area" value={form.area} maxLength={160} onChange={(e) => set("area", e.target.value)} placeholder="Ex.: Toda a cidade" />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="p-url">Link do projeto na Câmara</Label>
+            <Input
+              id="p-url"
+              type="url"
+              inputMode="url"
+              maxLength={500}
+              value={form.official_url}
+              onChange={(e) => set("official_url", e.target.value)}
+              placeholder="https://..."
+            />
+            <p className="text-xs text-muted-foreground">
+              Opcional. Endereço do projeto oficial em tramitação. Aparece no site como “Ver detalhes do projeto”.
+            </p>
           </div>
 
           <div className="space-y-3 rounded-lg border border-border p-4">
@@ -350,6 +370,11 @@ export default function ProjectsPage() {
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     {p.area && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{p.area}</span>}
+                    {p.official_url && (
+                      <a href={p.official_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline">
+                        <ExternalLink className="h-3.5 w-3.5" />Projeto na Câmara
+                      </a>
+                    )}
                     <span className="flex items-center gap-1 text-emerald-700"><ThumbsUp className="h-3.5 w-3.5" />{p.votes_up}</span>
                     <span className="flex items-center gap-1 text-red-700"><ThumbsDown className="h-3.5 w-3.5" />{p.votes_down}</span>
                     <span className="flex items-center gap-1"><MessageSquare className="h-3.5 w-3.5" />{p.comments_count} publicados</span>
