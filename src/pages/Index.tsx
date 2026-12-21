@@ -9,7 +9,8 @@ import { useProjects } from "@/hooks/useProjects";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import priscilaHero from "@/assets/priscila-hero-green.png";
+import pauloLopes from "@/assets/paulo-lopes-entrada.jpg";
+import pauloLopesSm from "@/assets/paulo-lopes-entrada-sm.jpg";
 
 export default function Index() {
   const { data: projects = [] } = useProjects();
@@ -46,26 +47,37 @@ export default function Index() {
       <main className="flex-grow">
         <HomeBanners />
 
-        <section className="relative overflow-hidden bg-gradient-hero text-primary-foreground">
-          <div className="absolute inset-0 opacity-10">
-            <div
-              className="absolute top-0 left-0 h-full w-full"
-              style={{
-                backgroundImage:
-                  'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
-              }}
-            />
-          </div>
+        <section className="relative overflow-hidden bg-primary text-primary-foreground">
+          {/* Fundo: entrada de Paulo Lopes */}
+          <img
+            src={pauloLopes}
+            srcSet={`${pauloLopesSm} 1024w, ${pauloLopes} 1920w`}
+            sizes="100vw"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+          {/* Máscara escura: no celular cobre tudo (o texto ocupa a largura toda);
+              a partir do desktop escurece só da esquerda até o meio e deixa a direita com a cor original */}
+          <div className="absolute inset-0 bg-[hsl(220_60%_12%/0.72)] lg:hidden" aria-hidden="true" />
+          <div
+            className="absolute inset-0 hidden lg:block"
+            aria-hidden="true"
+            style={{
+              background:
+                "linear-gradient(to right, hsl(220 60% 12% / 0.88) 0%, hsl(220 60% 12% / 0.8) 35%, hsl(220 60% 12% / 0.5) 50%, hsl(220 60% 12% / 0) 64%)",
+            }}
+          />
 
           <div className="section-container relative">
-            <div className="grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2">
+            <div className="grid items-center gap-12 py-20 md:py-28 lg:min-h-[560px] lg:grid-cols-2">
               <div className="text-center lg:text-left">
                 <span className="inline-flex items-center gap-2 rounded-full bg-secondary/20 px-4 py-2 text-sm font-medium backdrop-blur-sm animate-fade-in mb-6">
                   <span className="h-2 w-2 rounded-full bg-secondary animate-pulse"></span>
                   Priscila Rogério • Mandato Participativo
                 </span>
 
-                <h1 className="font-display text-4xl font-bold mb-6 animate-slide-up md:text-5xl lg:text-6xl">
+                <h1 className="font-display text-4xl font-bold mb-6 animate-slide-up drop-shadow-lg md:text-5xl lg:text-6xl">
                   O povo decide <span className="text-secondary">junto</span>
                 </h1>
 
@@ -86,29 +98,6 @@ export default function Index() {
                 </div>
               </div>
 
-              <div className="relative flex justify-center lg:justify-end animate-fade-in animation-delay-300">
-                <div className="relative">
-                  <div className="absolute -inset-6 rounded-[2rem] bg-secondary/35 blur-3xl"></div>
-                  <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-t from-primary/25 via-transparent to-transparent"></div>
-                  <img
-                    src={priscilaHero}
-                    alt="Vereadora Priscila Rogério em retrato institucional do mandato"
-                    className="relative aspect-[2/3] w-[22rem] rounded-[2rem] object-cover object-top shadow-2xl md:w-[30rem] lg:w-[36rem]"
-                    style={{
-                      WebkitMaskImage: "linear-gradient(to bottom, black 82%, transparent 100%)",
-                      maskImage: "linear-gradient(to bottom, black 82%, transparent 100%)",
-                    }}
-                  />
-                  <div className="absolute bottom-5 right-4 rounded-2xl bg-card/95 px-5 py-3 text-foreground shadow-xl backdrop-blur md:right-0">
-                    <p className="text-base font-semibold tracking-tight md:text-lg">Priscila Rogério</p>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground md:text-sm">
-                      <span>Vereadora</span>
-                      <span className="h-1 w-1 rounded-full bg-secondary"></span>
-                      <span>Mandato Participativo</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
