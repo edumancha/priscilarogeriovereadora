@@ -45,13 +45,18 @@ class AdminPanelTest extends TestCase
             'description' => 'Projeto de lei para ampliar o tempo integral.',
             'category' => 'educacao',
             'status' => 'rascunho',
+            'official_url' => 'https://camara.example.gov.br/proposicoes/123',
         ])->assertCreated()->json('data.id');
 
         $this->getJson('/api/projects')->assertJsonCount(0, 'data');
 
         $this->putJson("/api/admin/projects/{$id}", ['status' => 'andamento', 'is_published' => true])->assertOk();
 
-        $this->getJson('/api/projects')->assertJsonCount(1, 'data');
+        $this->getJson('/api/projects')
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.official_url', 'https://camara.example.gov.br/proposicoes/123');
+
+        $this->putJson("/api/admin/projects/{$id}", ['official_url' => 'camara sem http'])->assertUnprocessable();
     }
 
     public function test_comment_moderation_updates_counter(): void

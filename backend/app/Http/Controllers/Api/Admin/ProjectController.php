@@ -105,11 +105,14 @@ class ProjectController extends Controller
             'description' => [$req, 'string', 'min:10', 'max:10000'],
             'category' => [$req, Rule::in(Options::categoryKeys())],
             'area' => ['nullable', 'string', 'max:160'],
+            'official_url' => ['nullable', 'url:http,https', 'max:500'],
             'status' => ['sometimes', Rule::in(Options::PROJECT_STATUS)],
             'is_published' => ['sometimes', 'boolean'],
             'allow_votes' => ['sometimes', 'boolean'],
             'allow_comments' => ['sometimes', 'boolean'],
             'order_index' => ['sometimes', 'integer', 'min:0', 'max:100000'],
+        ], [
+            'official_url.url' => 'O link do projeto oficial deve ser um endereço completo, começando com http:// ou https://.',
         ]);
     }
 }

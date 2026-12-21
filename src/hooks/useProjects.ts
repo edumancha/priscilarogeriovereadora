@@ -7,6 +7,7 @@ export interface Project {
   description: string;
   category: string;
   area?: string | null;
+  official_url?: string | null;
   votes_up: number;
   votes_down: number;
   comments_count: number;

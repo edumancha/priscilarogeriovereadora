@@ -149,6 +149,7 @@ export default function Index() {
                     votesDown={project.votes_down}
                     comments={project.comments_count}
                     status={project.status}
+                    officialUrl={project.official_url}
                     allowVotes={project.allow_votes}
                     allowComments={project.allow_comments}
                   />

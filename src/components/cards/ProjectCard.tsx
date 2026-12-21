@@ -1,9 +1,18 @@
-import { ThumbsUp, ThumbsDown, MessageCircle, Calendar, MapPin, Tag } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MessageCircle, Calendar, MapPin, Tag, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { useVote } from "@/hooks/useSuggestions";
 import { toast } from "sonner";
 import { CommentsSection } from "@/components/CommentsSection";
 import { projectStatusLabel } from "@/lib/options";
+
+/** Mostra só o domínio do link (ex.: www.camara.gov.br), mais legível que a URL inteira */
+function linkLabel(url: string) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
 
 interface ProjectCardProps {
   id: string;
@@ -16,6 +25,7 @@ interface ProjectCardProps {
   votesDown: number;
   comments: number;
   status?: string;
+  officialUrl?: string | null;
   allowVotes?: boolean;
   allowComments?: boolean;
 }
@@ -42,6 +52,7 @@ export function ProjectCard({
   votesDown,
   comments,
   status,
+  officialUrl,
   allowVotes = true,
   allowComments = true,
 }: ProjectCardProps) {
@@ -155,6 +166,20 @@ export function ProjectCard({
         >
           {expanded ? "Mostrar menos" : "Ler mais"}
         </button>
+      )}
+      {officialUrl && (
+        <p className="mt-3 text-sm text-foreground">
+          Ver detalhes do projeto:{" "}
+          <a
+            href={officialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-2 hover:text-primary/80 break-all"
+          >
+            {linkLabel(officialUrl)}
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
+        </p>
       )}
       <div className="flex-grow mb-6" />
 
