@@ -13,7 +13,7 @@ class Project extends Model
     use HasUuids;
 
     protected $fillable = [
-        'title', 'description', 'category', 'area', 'status', 'is_published',
+        'title', 'description', 'category', 'area', 'official_url', 'status', 'is_published',
         'allow_votes', 'allow_comments', 'order_index',
         'votes_up', 'votes_down', 'comments_count', 'created_by', 'updated_by',
     ];
@@ -62,6 +62,7 @@ class Project extends Model
             'description' => $this->description,
             'category' => $this->category,
             'area' => $this->area,
+            'official_url' => $this->official_url,
             'status' => $this->status,
             'order_index' => $this->order_index,
             'allow_votes' => $this->allow_votes,
